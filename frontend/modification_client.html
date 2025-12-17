@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html class="light" lang="fr">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>Factures - Formulaire Client</title>
+  <link rel="icon" type="image/png" href="assets/icon/icon.png"/>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+
+  <style>
+    .material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 650,'GRAD' 0,'opsz' 24}
+
+    :root{
+      --bg:#f6f7fb;
+      --card:rgba(255,255,255,.78);
+      --border:rgba(15,23,42,.10);
+      --text:#0f172a;
+      --muted:rgba(15,23,42,.62);
+      --shadow:0 24px 60px rgba(15,23,42,.10);
+      --primary:#1152d4;
+      --primary2:#7c3aed;
+      --ok:#10b981;
+    }
+    .dark{
+      --bg:#0b1220;
+      --card:rgba(16,22,34,.72);
+      --border:rgba(255,255,255,.10);
+      --text:#e5e7eb;
+      --muted:rgba(229,231,235,.62);
+      --shadow:0 28px 76px rgba(0,0,0,.40);
+    }
+
+    .app-bg{
+      background:
+        radial-gradient(900px 520px at 12% 10%, rgba(17,82,212,.18), transparent 60%),
+        radial-gradient(900px 520px at 88% 18%, rgba(124,58,237,.14), transparent 60%),
+        radial-gradient(900px 520px at 50% 95%, rgba(16,185,129,.10), transparent 60%),
+        var(--bg);
+      color:var(--text);
+    }
+
+    .glass{
+      background:var(--card);
+      border:1px solid var(--border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: var(--shadow);
+    }
+
+    .hero{
+      position:relative;
+      overflow:hidden;
+      border:1px solid rgba(255,255,255,.16);
+      border-radius: 1.75rem;
+      box-shadow:0 28px 70px rgba(17,82,212,.22);
+      background:
+        radial-gradient(900px 520px at 25% 20%, rgba(255,255,255,.18), transparent 55%),
+        linear-gradient(135deg,#0b2a6f 0%, var(--primary) 40%, var(--primary2) 100%);
+    }
+    .hero::after{
+      content:"";
+      position:absolute; inset:-2px;
+      background:
+        radial-gradient(600px 350px at 80% 30%, rgba(16,185,129,.22), transparent 60%),
+        radial-gradient(600px 350px at 30% 80%, rgba(245,158,11,.14), transparent 60%);
+      pointer-events:none;
+    }
+
+    .field{
+      border-radius: 1.25rem;
+      border:1px solid var(--border);
+      background:rgba(255,255,255,.55);
+      transition: box-shadow .18s ease, transform .18s ease, border-color .18s ease;
+    }
+    .dark .field{background:rgba(255,255,255,.03)}
+    .field:focus-within{
+      border-color: rgba(17,82,212,.40);
+      box-shadow: 0 14px 40px rgba(17,82,212,.14);
+      transform: translateY(-1px);
+    }
+
+    .btn{
+      border-radius: 1.25rem;
+      font-weight: 900;
+      transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+    }
+    .btn-primary{
+      background: linear-gradient(90deg, var(--primary) 0%, var(--primary2) 100%);
+      color:#fff;
+      box-shadow:0 18px 46px rgba(17,82,212,.22);
+    }
+    .btn-primary:hover{transform: translateY(-2px); filter:saturate(1.05); box-shadow:0 26px 70px rgba(17,82,212,.28)}
+    .btn-soft{
+      background: rgba(15,23,42,.06);
+      color: rgba(15,23,42,.78);
+      border:1px solid var(--border);
+    }
+    .dark .btn-soft{background: rgba(255,255,255,.06); color: rgba(229,231,235,.80)}
+    .btn-soft:hover{transform: translateY(-2px); box-shadow:0 22px 60px rgba(15,23,42,.10)}
+
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:.45rem;
+      padding:.35rem .8rem;
+      border-radius:9999px;
+      border:1px solid rgba(255,255,255,.20);
+      background:rgba(255,255,255,.12);
+      color:#fff;
+      font-weight:900;
+      font-size:.75rem;
+    }
+
+    @keyframes pop{from{opacity:0; transform:translateY(10px)}to{opacity:1; transform:translateY(0)}}
+    .pop{animation:pop .55s ease both}
+  </style>
+
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#1152d4",
+            "background-light": "#f6f6f8",
+            "background-dark": "#101622",
+          },
+          fontFamily: { "display": ["Inter", "sans-serif"] },
+          borderRadius: {"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},
+        },
+      },
+    };
+  </script>
+</head>
+
+<body class="font-display app-bg">
+  <div id="sidebar-container"></div>
+
+  <main class="ml-64 min-h-screen p-8 lg:p-10">
+    <!-- HERO -->
+    <div class="hero p-8 md:p-10 mb-10 pop text-white">
+      <div class="relative flex flex-col md:flex-row md:items-end md:justify-between gap-6">
+        <div>
+          <p class="text-white/70 text-sm font-extrabold tracking-wide">Clients</p>
+          <div class="flex items-center gap-3 mt-2">
+            <div class="glass rounded-2xl p-3 text-white">
+              <span class="material-symbols-outlined text-[28px]">person_add</span>
+            </div>
+            <h1 class="text-3xl md:text-4xl font-extrabold" id="page-title">Nouveau Client</h1>
+          </div>
+          <p class="text-white/80 text-base md:text-lg mt-3">Ajoutez ou modifiez un client en gardant des données propres</p>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <span class="pill"><span class="material-symbols-outlined text-[16px]">shield</span>Validation</span>
+          <span class="pill"><span class="material-symbols-outlined text-[16px]">auto_fix</span>Auto-format</span>
+          <a href="écran_clients_(liste).html" class="pill" style="text-decoration:none">
+            <span class="material-symbols-outlined text-[16px]">arrow_back</span>Liste
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- FORM -->
+    <div class="glass rounded-3xl border p-8 md:p-10 max-w-3xl mx-auto pop" style="border-color:var(--border)">
+      <form id="client-form" class="flex flex-col gap-7" novalidate>
+        <input type="hidden" id="client-id" value=""/>
+
+        <!-- Nom -->
+        <div class="flex flex-col gap-2">
+          <label for="nom" class="text-sm font-extrabold" style="color:var(--muted)">Nom complet *</label>
+          <div class="field flex items-center gap-3 px-4 py-3">
+            <span class="material-symbols-outlined" style="color:rgba(17,82,212,.85)">badge</span>
+            <input
+              type="text" id="nom" name="nom" required
+              class="w-full bg-transparent border-none focus:outline-none focus:ring-0 text-[15px] font-semibold"
+              placeholder="Ex : Jean Dupont"
+              autocomplete="name"
+            />
+          </div>
+          <p class="text-xs" style="color:var(--muted)">Min 2 caractères. Suppression des espaces multiples.</p>
+        </div>
+
+        <!-- Email -->
+        <div class="flex flex-col gap-2">
+          <label for="email" class="text-sm font-extrabold" style="color:var(--muted)">Email *</label>
+          <div class="field flex items-center gap-3 px-4 py-3">
+            <span class="material-symbols-outlined" style="color:rgba(124,58,237,.90)">alternate_email</span>
+            <input
+              type="email" id="email" name="email" required
+              class="w-full bg-transparent border-none focus:outline-none focus:ring-0 text-[15px] font-semibold"
+              placeholder="exemple@email.com"
+              autocomplete="email"
+              inputmode="email"
+            />
+          </div>
+          <p class="text-xs" style="color:var(--muted)">Normalisation en minuscules. Validation stricte.</p>
+        </div>
+
+        <!-- Téléphone -->
+        <div class="flex flex-col gap-2">
+          <label for="telephone" class="text-sm font-extrabold" style="color:var(--muted)">Téléphone</label>
+          <div class="field flex items-center gap-3 px-4 py-3">
+            <span class="material-symbols-outlined" style="color:rgba(16,185,129,.95)">call</span>
+            <input
+              type="tel" id="telephone" name="telephone"
+              class="w-full bg-transparent border-none focus:outline-none focus:ring-0 text-[15px] font-semibold"
+              placeholder="Ex : 0612345678"
+              autocomplete="tel"
+              inputmode="tel"
+            />
+          </div>
+          <p class="text-xs" style="color:var(--muted)">Garde uniquement chiffres + “+”.</p>
+        </div>
+
+        <!-- Adresse -->
+        <div class="flex flex-col gap-2">
+          <label for="adresse" class="text-sm font-extrabold" style="color:var(--muted)">Adresse</label>
+          <div class="field px-4 py-3">
+            <div class="flex items-start gap-3">
+              <span class="material-symbols-outlined mt-0.5" style="color:rgba(17,82,212,.85)">location_on</span>
+              <textarea
+                id="adresse" name="adresse" rows="3"
+                class="w-full bg-transparent border-none focus:outline-none focus:ring-0 text-[15px] font-semibold resize-none"
+                placeholder="Adresse complète du client"
+                autocomplete="street-address"
+              ></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- Actif -->
+        <div class="flex items-center justify-between rounded-2xl px-4 py-4" style="border:1px solid var(--border); background:rgba(255,255,255,.35)">
+          <div class="min-w-0">
+            <p class="font-extrabold" style="color:var(--text)">Client actif</p>
+            <p class="text-xs" style="color:var(--muted)">Inactif = masqué des sélecteurs (devis / factures)</p>
+          </div>
+
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input type="checkbox" id="actif" name="actif" class="sr-only peer" checked/>
+            <div class="w-12 h-7 rounded-full peer"
+                 style="background:rgba(15,23,42,.14); border:1px solid var(--border)"></div>
+            <div class="absolute left-1 top-1 w-5 h-5 rounded-full transition-all"
+                 style="background:#fff; box-shadow:0 10px 22px rgba(0,0,0,.18)"></div>
+          </label>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-6" style="border-top:1px solid var(--border)">
+          <button type="submit" class="btn btn-primary h-12 px-6 inline-flex items-center justify-center gap-2">
+            <span class="material-symbols-outlined">save</span>
+            <span id="submit-label">Enregistrer</span>
+          </button>
+
+          <button type="button" class="btn btn-soft h-12 px-6 inline-flex items-center justify-center gap-2"
+                  onclick="Navigation.goTo('écran_clients_(liste).html')">
+            <span class="material-symbols-outlined">close</span>
+            <span>Annuler</span>
+          </button>
+
+          <div class="sm:ml-auto flex items-center gap-2 text-xs" style="color:var(--muted)">
+            <span class="material-symbols-outlined text-[16px]">info</span>
+            <span id="form-hint">Création</span>
+          </div>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <script>
+    // Toggle switch visuals (pure CSS classes, no Tailwind needed)
+    (function(){
+      const checkbox = document.getElementById('actif');
+      const track = checkbox.closest('label').querySelector('div.w-12');
+      const knob  = checkbox.closest('label').querySelector('div.absolute');
+      function paint(){
+        if(checkbox.checked){
+          track.style.background = 'rgba(16,185,129,.25)';
+          track.style.borderColor = 'rgba(16,185,129,.35)';
+          knob.style.left = 'calc(100% - 1.25rem - 0.25rem)';
+        }else{
+          track.style.background = 'rgba(15,23,42,.14)';
+          track.style.borderColor = 'rgba(255,255,255,.10)';
+          knob.style.left = '0.25rem';
+        }
+      }
+      checkbox.addEventListener('change', paint);
+      paint();
+    })();
+
+    // Light UX helpers (keeps your existing client-form.js logic)
+    (function(){
+      const id = new URLSearchParams(location.search).get('id');
+      const title = document.getElementById('page-title');
+      const submit = document.getElementById('submit-label');
+      const hint = document.getElementById('form-hint');
+      if(id){
+        title.textContent = 'Modifier Client';
+        submit.textContent = 'Mettre à jour';
+        hint.textContent = 'Modification';
+        document.getElementById('client-id').value = id;
+      }
+      const nom = document.getElementById('nom');
+      nom.addEventListener('blur', () => nom.value = nom.value.replace(/\s+/g,' ').trim());
+      const email = document.getElementById('email');
+      email.addEventListener('blur', () => email.value = email.value.trim().toLowerCase());
+      const tel = document.getElementById('telephone');
+      tel.addEventListener('input', () => tel.value = tel.value.replace(/[^\d+]/g,''));
+    })();
+  </script>
+
+  <script src="assets/js/app-loader.js"></script>
+  <script src="assets/js/sidebar.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/navigation.js"></script>
+  <script src="assets/js/client-form.js"></script>
+</body>
+</html>

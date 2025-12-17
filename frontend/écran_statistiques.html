@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html class="light" lang="fr">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>Factures - Statistiques</title>
+  <link rel="icon" type="image/png" href="assets/icon/icon.png"/>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    .material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 650,'GRAD' 0,'opsz' 24}
+
+    :root{
+      --bg:#f6f7fb;
+      --card:rgba(255,255,255,.78);
+      --border:rgba(15,23,42,.10);
+      --text:#0f172a;
+      --muted:rgba(15,23,42,.62);
+      --shadow:0 24px 60px rgba(15,23,42,.10);
+      --primary:#1152d4;
+      --primary2:#7c3aed;
+      --ok:#10b981;
+      --warn:#f59e0b;
+      --danger:#ef4444;
+    }
+    .dark{
+      --bg:#0b1220;
+      --card:rgba(16,22,34,.72);
+      --border:rgba(255,255,255,.10);
+      --text:#e5e7eb;
+      --muted:rgba(229,231,235,.62);
+      --shadow:0 28px 76px rgba(0,0,0,.40);
+    }
+
+    .app-bg{
+      background:
+        radial-gradient(900px 520px at 12% 10%, rgba(17,82,212,.18), transparent 60%),
+        radial-gradient(900px 520px at 88% 18%, rgba(124,58,237,.16), transparent 60%),
+        radial-gradient(900px 520px at 50% 95%, rgba(16,185,129,.10), transparent 60%),
+        var(--bg);
+      color:var(--text);
+    }
+
+    .glass{
+      background:var(--card);
+      border:1px solid var(--border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: var(--shadow);
+    }
+
+    .hero{
+      position:relative;
+      overflow:hidden;
+      border:1px solid rgba(255,255,255,.16);
+      border-radius: 1.75rem;
+      box-shadow:0 28px 70px rgba(17,82,212,.22);
+      background:
+        radial-gradient(900px 520px at 25% 20%, rgba(255,255,255,.18), transparent 55%),
+        linear-gradient(135deg,#0b2a6f 0%, var(--primary) 40%, var(--primary2) 100%);
+    }
+    .hero::after{
+      content:"";
+      position:absolute; inset:-2px;
+      background:
+        radial-gradient(600px 350px at 80% 30%, rgba(16,185,129,.22), transparent 60%),
+        radial-gradient(600px 350px at 30% 80%, rgba(245,158,11,.16), transparent 60%);
+      pointer-events:none;
+    }
+
+    .kpi{
+      border-radius: 1.5rem;
+      overflow:hidden;
+      border:1px solid var(--border);
+      background:var(--card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: var(--shadow);
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+    .kpi:hover{transform:translateY(-3px); box-shadow:0 32px 86px rgba(15,23,42,.16)}
+
+    .kpi-top{
+      padding:1.05rem 1.1rem .9rem 1.1rem;
+      background:
+        radial-gradient(600px 240px at 30% 20%, rgba(17,82,212,.16), transparent 65%),
+        radial-gradient(600px 240px at 80% 40%, rgba(124,58,237,.14), transparent 65%),
+        rgba(255,255,255,.08);
+      border-bottom:1px solid var(--border);
+    }
+    .kpi-body{padding:1.05rem 1.1rem 1.1rem 1.1rem}
+
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:.35rem;
+      padding:.3rem .7rem;
+      border-radius:9999px;
+      font-weight:900;
+      font-size:.75rem;
+      border:1px solid var(--border);
+      background:rgba(255,255,255,.55);
+      color:var(--muted);
+    }
+    .dark .badge{background:rgba(255,255,255,.04)}
+    .badge.ok{border-color:rgba(16,185,129,.35); background:rgba(16,185,129,.10); color:#059669}
+    .badge.warn{border-color:rgba(245,158,11,.40); background:rgba(245,158,11,.12); color:#b45309}
+    .badge.danger{border-color:rgba(239,68,68,.35); background:rgba(239,68,68,.10); color:#dc2626}
+
+    .section{
+      border-radius: 1.5rem;
+      border:1px solid var(--border);
+      background:var(--card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .section-head{
+      padding:1rem 1.1rem;
+      border-bottom:1px solid var(--border);
+      background:rgba(255,255,255,.08);
+    }
+    .section-body{padding:1rem 1.1rem}
+
+    .row{
+      border:1px solid var(--border);
+      background:rgba(255,255,255,.45);
+      border-radius: 1.25rem;
+      padding:.85rem 1rem;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:1rem;
+    }
+    .dark .row{background:rgba(255,255,255,.03)}
+    .row strong{color:var(--text)}
+    .muted{color:var(--muted)}
+
+    @keyframes pop{from{opacity:0; transform:translateY(10px)}to{opacity:1; transform:translateY(0)}}
+    .pop{animation:pop .5s ease both}
+  </style>
+
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#1152d4",
+            "background-light": "#f6f6f8",
+            "background-dark": "#101622",
+          },
+          fontFamily: { "display": ["Inter", "sans-serif"] },
+          borderRadius: {"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},
+        },
+      },
+    };
+  </script>
+</head>
+
+<body class="font-display app-bg">
+  <div id="sidebar-container"></div>
+
+  <main class="ml-64 min-h-screen p-8 lg:p-10">
+    <!-- HERO -->
+    <div class="hero p-8 md:p-10 mb-10 pop text-white">
+      <div class="relative flex flex-col md:flex-row md:items-end md:justify-between gap-6">
+        <div>
+          <p class="text-white/70 text-sm font-extrabold tracking-wide">Analyse</p>
+          <div class="flex items-center gap-3 mt-2">
+            <div class="glass rounded-2xl p-3 text-white">
+              <span class="material-symbols-outlined text-[28px]">bar_chart</span>
+            </div>
+            <h1 class="text-3xl md:text-4xl font-extrabold">Statistiques</h1>
+          </div>
+          <p class="text-white/80 text-base md:text-lg mt-3">Vue d’ensemble : ventes, statuts, produits et clients</p>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- KPI -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8 pop">
+      <div class="kpi">
+        <div class="kpi-top">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-2xl flex items-center justify-center" style="background:rgba(17,82,212,.12); color:var(--primary)">
+                <span class="material-symbols-outlined">payments</span>
+              </div>
+              <div>
+                <p class="text-xs font-extrabold uppercase tracking-wider muted">Chiffre d’affaires</p>
+                <p class="text-[11px] muted">Période courante</p>
+              </div>
+            </div>
+            <span class="badge ok" id="stat-ca-trend">--</span>
+          </div>
+        </div>
+        <div class="kpi-body">
+          <p class="text-2xl font-extrabold" id="stat-ca">--</p>
+          <p class="text-xs muted mt-1">Total encaissé / facturé</p>
+        </div>
+      </div>
+
+      <div class="kpi">
+        <div class="kpi-top">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl flex items-center justify-center" style="background:rgba(16,185,129,.12); color:var(--ok)">
+              <span class="material-symbols-outlined">receipt_long</span>
+            </div>
+            <div>
+              <p class="text-xs font-extrabold uppercase tracking-wider muted">Factures payées</p>
+              <p class="text-[11px] muted" id="stat-factures-total">sur -- factures</p>
+            </div>
+          </div>
+        </div>
+        <div class="kpi-body">
+          <p class="text-2xl font-extrabold" id="stat-factures-payees">--</p>
+          <p class="text-xs muted mt-1">Paiements confirmés</p>
+        </div>
+      </div>
+
+      <div class="kpi">
+        <div class="kpi-top">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl flex items-center justify-center" style="background:rgba(245,158,11,.12); color:var(--warn)">
+              <span class="material-symbols-outlined">request_quote</span>
+            </div>
+            <div>
+              <p class="text-xs font-extrabold uppercase tracking-wider muted">Devis acceptés</p>
+              <p class="text-[11px] muted" id="stat-devis-total">sur -- devis</p>
+            </div>
+          </div>
+        </div>
+        <div class="kpi-body">
+          <p class="text-2xl font-extrabold" id="stat-devis-acceptes">--</p>
+          <p class="text-xs muted mt-1">Validés / signés</p>
+        </div>
+      </div>
+
+      <div class="kpi">
+        <div class="kpi-top">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl flex items-center justify-center" style="background:rgba(124,58,237,.12); color:var(--primary2)">
+              <span class="material-symbols-outlined">group</span>
+            </div>
+            <div>
+              <p class="text-xs font-extrabold uppercase tracking-wider muted">Nouveaux clients</p>
+              <p class="text-[11px] muted" id="stat-clients-total">-- clients au total</p>
+            </div>
+          </div>
+        </div>
+        <div class="kpi-body">
+          <p class="text-2xl font-extrabold" id="stat-nouveaux-clients">--</p>
+          <p class="text-xs muted mt-1">Créés sur la période</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHARTS -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 pop">
+      <div class="section">
+        <div class="section-head flex items-center justify-between">
+          <h2 class="text-sm font-extrabold">Évolution du chiffre d’affaires</h2>
+          <span class="badge"><span class="material-symbols-outlined text-[16px]">timeline</span>Mensuel</span>
+        </div>
+        <div class="section-body">
+          <div class="h-[320px]">
+            <canvas id="revenue-chart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-head flex items-center justify-between">
+          <h2 class="text-sm font-extrabold">Répartition des statuts</h2>
+          <span class="badge"><span class="material-symbols-outlined text-[16px]">donut_large</span>Global</span>
+        </div>
+        <div class="section-body">
+          <div class="h-[320px]">
+            <canvas id="status-chart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TOPS -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6 pop">
+      <div class="section">
+        <div class="section-head flex items-center justify-between">
+          <h2 class="text-sm font-extrabold">Top 5 Produits</h2>
+          <span class="badge"><span class="material-symbols-outlined text-[16px]">star</span>Performance</span>
+        </div>
+        <div class="section-body">
+          <div id="top-products" class="flex flex-col gap-3">
+            <!-- Exemple (remplacé dynamiquement) -->
+            <div class="row">
+              <div class="min-w-0">
+                <strong class="block truncate">Produit exemple</strong>
+                <span class="text-xs muted">Quantité : 12</span>
+              </div>
+              <span class="badge ok">+ 3 250 DH</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-head flex items-center justify-between">
+          <h2 class="text-sm font-extrabold">Top 5 Clients</h2>
+          <span class="badge"><span class="material-symbols-outlined text-[16px]">workspace_premium</span>Valeur</span>
+        </div>
+        <div class="section-body">
+          <div id="top-clients" class="flex flex-col gap-3">
+            <!-- Exemple (remplacé dynamiquement) -->
+            <div class="row">
+              <div class="min-w-0">
+                <strong class="block truncate">Client exemple</strong>
+                <span class="text-xs muted">Factures : 4</span>
+              </div>
+              <span class="badge">7 900 DH</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // Optional: make Chart.js match dark mode without touching your data logic.
+    // Your assets/js/statistiques.js can override these options if needed.
+    Chart.defaults.font.family = "Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial";
+    Chart.defaults.plugins.legend.labels.usePointStyle = true;
+
+    // Stagger pop animation
+    [...document.querySelectorAll('.pop')].forEach((el, i) => {
+      if (!el.style.animationDelay) el.style.animationDelay = `${i * 0.06}s`;
+    });
+  </script>
+
+  <script src="assets/js/app-loader.js"></script>
+  <script src="assets/js/sidebar.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/navigation.js"></script>
+  <script src="assets/js/statistiques.js"></script>
+</body>
+</html>

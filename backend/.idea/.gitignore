@@ -1,0 +1,24 @@
+# IntelliJ
+*.iml
+.idea/
+shelf/
+workspace.xml
+dataSources/
+dataSources.local.xml
+
+# VSCode
+.vscode/
+
+# Build
+backend/target/
+
+# System
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+
+# Docker junk
+**/tmp/
